@@ -24,8 +24,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
-import ru.urfu.starwars.feature.profile.presentation.edit.EditProfileScreen
-import ru.urfu.starwars.feature.profile.presentation.view.ProfileScreen
+import ru.urfu.starwars.feature.profile.navigation.ProfileGraph
+import ru.urfu.starwars.feature.profile.navigation.profileGraph
 import ru.urfu.starwars.presentation.favorites.FavoritesScreen
 import ru.urfu.starwars.presentation.filters.FiltersScreen
 import ru.urfu.starwars.presentation.people.details.PersonDetailsScreen
@@ -109,17 +109,7 @@ fun AppNavHost() {
                     PersonDetailsScreen(onBack = { navController.popBackStack() })
                 }
             }
-            navigation<ProfileGraph>(startDestination = ProfileRoute) {
-                composable<ProfileRoute> {
-                    ProfileScreen(onEditClick = { navController.navigate(EditProfileRoute) })
-                }
-                composable<EditProfileRoute> {
-                    EditProfileScreen(
-                        onBack = { navController.popBackStack() },
-                        onSaved = { navController.popBackStack() },
-                    )
-                }
-            }
+            profileGraph(navController)
         }
     }
 }

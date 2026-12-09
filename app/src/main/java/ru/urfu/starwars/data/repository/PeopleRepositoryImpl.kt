@@ -9,7 +9,7 @@ import ru.urfu.starwars.data.local.FavoritesDao
 import ru.urfu.starwars.data.local.toDomain
 import ru.urfu.starwars.data.mapper.toDomain
 import ru.urfu.starwars.data.remote.SwapiApi
-import ru.urfu.starwars.di.IoDispatcher
+import ru.urfu.starwars.core.common.di.IoDispatcher
 import ru.urfu.starwars.domain.model.PeoplePage
 import ru.urfu.starwars.domain.model.Person
 import ru.urfu.starwars.domain.repository.PeopleRepository

@@ -30,7 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ru.urfu.starwars.presentation.common.FullScreenLoading
+import ru.urfu.starwars.core.ui.components.FullScreenLoading
 import ru.urfu.starwars.presentation.common.InitialsAvatar
 
 @OptIn(ExperimentalMaterial3Api::class)
