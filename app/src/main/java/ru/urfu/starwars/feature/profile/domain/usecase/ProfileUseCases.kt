@@ -1,8 +1,10 @@
 package ru.urfu.starwars.feature.profile.domain.usecase
 
 import kotlinx.coroutines.flow.Flow
-import ru.urfu.starwars.feature.profile.domain.model.DownloadedFile
 import ru.urfu.starwars.feature.profile.domain.model.Profile
+import ru.urfu.starwars.feature.profile.domain.model.ProfileFieldError
+import ru.urfu.starwars.feature.profile.domain.model.ProfileReadError
+import ru.urfu.starwars.feature.profile.domain.model.ResumeDownload
 import ru.urfu.starwars.feature.profile.domain.model.ReminderSchedule
 import ru.urfu.starwars.feature.profile.domain.repository.LessonReminderScheduler
 import ru.urfu.starwars.feature.profile.domain.repository.ProfileRepository
@@ -12,6 +14,12 @@ class ObserveProfileUseCase @Inject constructor(
     private val repository: ProfileRepository,
 ) {
     operator fun invoke(): Flow<Profile> = repository.observeProfile()
+}
+
+class ObserveProfileReadErrorUseCase @Inject constructor(
+    private val repository: ProfileRepository,
+) {
+    operator fun invoke(): Flow<ProfileReadError?> = repository.observeReadError()
 }
 
 class SaveProfileUseCase @Inject constructor(
@@ -57,16 +65,19 @@ class CreateCameraOutputUseCase @Inject constructor(
 class DownloadResumeUseCase @Inject constructor(
     private val repository: ProfileRepository,
 ) {
-    suspend operator fun invoke(url: String): DownloadedFile = repository.downloadResume(url.trim())
+    operator fun invoke(url: String): Flow<ResumeDownload> = repository.downloadResume(url.trim())
 }
 
-/** Валидация полей профиля — чистая логика, без Android-зависимостей. */
+/**
+ * Валидация полей профиля — чистая логика, без Android-зависимостей.
+ * Возвращает код ошибки, а текст для пользователя выбирает слой представления (strings.xml).
+ */
 object ProfileValidator {
 
     private val urlRegex = Regex("^https?://[^\\s/$.?#].[^\\s]*$", RegexOption.IGNORE_CASE)
 
-    fun validateName(name: String): String? =
-        if (name.isBlank()) "Введите ФИО" else null
+    fun validateName(name: String): ProfileFieldError? =
+        if (name.isBlank()) ProfileFieldError.NAME_EMPTY else null
 
     private val timeRegex = Regex("^([01]\\d|2[0-3]):([0-5]\\d)$")
 
@@ -74,15 +85,15 @@ object ProfileValidator {
     fun parseTime(value: String): Pair<Int, Int>? =
         timeRegex.matchEntire(value.trim())?.destructured?.let { (h, m) -> h.toInt() to m.toInt() }
 
-    fun validateLessonTime(value: String): String? = when {
-        value.isBlank() -> "Укажите время пары"
-        parseTime(value) == null -> "Время должно быть в формате ЧЧ:ММ, например 09:30"
+    fun validateLessonTime(value: String): ProfileFieldError? = when {
+        value.isBlank() -> ProfileFieldError.LESSON_TIME_EMPTY
+        parseTime(value) == null -> ProfileFieldError.LESSON_TIME_INVALID
         else -> null
     }
 
-    fun validateResumeUrl(url: String): String? = when {
+    fun validateResumeUrl(url: String): ProfileFieldError? = when {
         url.isBlank() -> null
-        !urlRegex.matches(url.trim()) -> "Ссылка должна начинаться с http:// или https://"
+        !urlRegex.matches(url.trim()) -> ProfileFieldError.RESUME_URL_INVALID
         else -> null
     }
 }

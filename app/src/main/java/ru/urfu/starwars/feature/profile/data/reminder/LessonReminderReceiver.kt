@@ -19,7 +19,8 @@ class LessonReminderReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_LESSON_REMINDER) return
-        val ownerName = intent.getStringExtra(EXTRA_OWNER_NAME).orEmpty().ifBlank { "Студент" }
+        val ownerName = intent.getStringExtra(EXTRA_OWNER_NAME).orEmpty()
+            .ifBlank { context.getString(R.string.lesson_default_owner) }
 
         ensureChannel(context)
 
@@ -44,11 +45,11 @@ class LessonReminderReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_lesson)
-            .setContentTitle("Пара начинается!")
-            .setContentText("$ownerName, начинается ваша любимая пара по мобильной разработке")
+            .setContentTitle(context.getString(R.string.lesson_notification_title))
+            .setContentText(context.getString(R.string.lesson_notification_text, ownerName))
             .setStyle(
                 NotificationCompat.BigTextStyle()
-                    .bigText("$ownerName, начинается ваша любимая пара по мобильной разработке. Да пребудет с вами Сила!"),
+                    .bigText(context.getString(R.string.lesson_notification_big_text, ownerName)),
             )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
@@ -62,9 +63,9 @@ class LessonReminderReceiver : BroadcastReceiver() {
     private fun ensureChannel(context: Context) {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Напоминания о парах",
+            context.getString(R.string.lesson_channel_name),
             NotificationManager.IMPORTANCE_HIGH,
-        ).apply { description = "Уведомление о начале любимой пары" }
+        ).apply { description = context.getString(R.string.lesson_channel_description) }
         ContextCompat.getSystemService(context, NotificationManager::class.java)
             ?.createNotificationChannel(channel)
     }

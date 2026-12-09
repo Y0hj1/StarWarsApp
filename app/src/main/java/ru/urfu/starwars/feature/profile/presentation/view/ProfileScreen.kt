@@ -22,6 +22,8 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -40,12 +42,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ru.urfu.starwars.R
 import ru.urfu.starwars.feature.profile.presentation.common.ProfileAvatar
 import ru.urfu.starwars.presentation.common.FullScreenLoading
+import ru.urfu.starwars.presentation.common.UiText
+import ru.urfu.starwars.presentation.common.asString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,7 +76,7 @@ fun ProfileScreen(
                         viewModel.onOpenFileFailed()
                     }
                 }
-                is ProfileEvent.ShowMessage -> snackbarHostState.showSnackbar(event.text)
+                is ProfileEvent.ShowMessage -> snackbarHostState.showSnackbar(event.text.asString(context))
             }
         }
     }
@@ -78,10 +84,10 @@ fun ProfileScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Профиль") },
+                title = { Text(stringResource(R.string.profile_title)) },
                 actions = {
                     IconButton(onClick = onEditClick) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Редактировать")
+                        Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.profile_edit))
                     }
                 },
             )
@@ -90,17 +96,19 @@ fun ProfileScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
     ) { padding ->
         val profile = state.profile
+        val resumeButton = state.resumeButton
         Box(
             Modifier
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            if (profile == null) {
+            if (profile == null || resumeButton == null) {
                 FullScreenLoading()
             } else {
                 ProfileContent(
                     profile = profile,
-                    isDownloading = state.isDownloadingResume,
+                    resumeButton = resumeButton,
+                    readErrorMessage = state.readErrorMessage,
                     onResumeClick = viewModel::onResumeClick,
                     onEditClick = onEditClick,
                 )
@@ -112,7 +120,8 @@ fun ProfileScreen(
 @Composable
 private fun ProfileContent(
     profile: ProfileUi,
-    isDownloading: Boolean,
+    resumeButton: ResumeButtonUi,
+    readErrorMessage: UiText?,
     onResumeClick: () -> Unit,
     onEditClick: () -> Unit,
 ) {
@@ -124,21 +133,27 @@ private fun ProfileContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ProfileAvatar(uri = profile.avatarUri, contentDescription = profile.avatarDescription, size = 140.dp)
+        readErrorMessage?.let { ReadErrorCard(it) }
+
+        ProfileAvatar(
+            uri = profile.avatarUri,
+            contentDescription = profile.avatarDescription.asString(),
+            size = 140.dp,
+        )
 
         if (profile.isEmpty) {
-            Text("Профиль пока пуст", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.profile_empty_title), style = MaterialTheme.typography.titleLarge)
             Text(
-                "Нажмите на карандаш, чтобы указать имя, фото и ссылку на резюме",
+                stringResource(R.string.profile_empty_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
-            OutlinedButton(onClick = onEditClick) { Text("Заполнить профиль") }
+            OutlinedButton(onClick = onEditClick) { Text(stringResource(R.string.profile_fill)) }
             return@Column
         }
 
         Text(
-            profile.displayName,
+            profile.displayName.asString(),
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
         )
@@ -153,7 +168,7 @@ private fun ProfileContent(
         profile.lessonTimeLabel?.let { label ->
             AssistChip(
                 onClick = {},
-                label = { Text(label) },
+                label = { Text(label.asString()) },
                 leadingIcon = { Icon(Icons.Filled.Schedule, contentDescription = null) },
             )
         }
@@ -162,24 +177,42 @@ private fun ProfileContent(
 
         Button(
             onClick = onResumeClick,
-            enabled = profile.canOpenResume && !isDownloading,
+            enabled = resumeButton.isEnabled,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            if (isDownloading) {
+            if (resumeButton.isLoading) {
                 CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(8.dp))
-                Text("Скачиваем…")
             } else {
                 Icon(Icons.Filled.Description, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text("Резюме")
             }
+            Spacer(Modifier.width(8.dp))
+            Text(resumeButton.text.asString())
         }
         profile.resumeHint?.let { hint ->
             Text(
-                hint,
+                hint.asString(),
                 style = MaterialTheme.typography.bodySmall,
             )
+        }
+    }
+}
+
+/** Профиль не удалось прочитать: показываем, что случилось, вместо молчаливого пустого профиля. */
+@Composable
+private fun ReadErrorCard(message: UiText) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                stringResource(R.string.profile_read_error_title),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(message.asString(), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

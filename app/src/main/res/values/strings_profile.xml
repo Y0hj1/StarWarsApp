@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Экран профиля -->
+    <string name="profile_title">Профиль</string>
+    <string name="profile_edit">Редактировать</string>
+    <string name="profile_empty_title">Профиль пока пуст</string>
+    <string name="profile_empty_hint">Нажмите на карандаш, чтобы указать имя, фото и ссылку на резюме</string>
+    <string name="profile_fill">Заполнить профиль</string>
+    <string name="profile_no_name">Без имени</string>
+    <string name="profile_avatar">Аватар</string>
+    <string name="profile_avatar_of">Аватар %1$s</string>
+    <string name="profile_lesson_time_label">Любимая пара в %1$s</string>
+    <string name="profile_read_error_title">Не удалось прочитать сохранённый профиль</string>
+    <string name="profile_read_error_backup">Файл профиля повреждён. Его копия сохранена как %1$s, заполните профиль заново.</string>
+    <string name="profile_read_error_no_backup">Файл профиля повреждён, заполните профиль заново.</string>
+
+    <!-- Резюме -->
+    <string name="profile_resume">Резюме</string>
+    <string name="profile_resume_not_set">Ссылка на резюме не указана</string>
+    <string name="profile_resume_downloading">Скачиваем…</string>
+    <string name="profile_resume_downloading_progress">Скачиваем… %1$d%%</string>
+    <string name="profile_resume_waiting_network">Ждём подключения к сети…</string>
+    <string name="profile_resume_download_title">Резюме</string>
+    <string name="profile_resume_error">Не удалось скачать резюме</string>
+    <string name="profile_resume_error_http">Не удалось скачать резюме: сервер ответил %1$d</string>
+    <string name="profile_resume_no_viewer">Нет приложения, чтобы открыть этот файл</string>
+
+    <!-- Редактирование профиля -->
+    <string name="profile_edit_title">Редактирование</string>
+    <string name="profile_back">Назад</string>
+    <string name="profile_photo">Фото профиля</string>
+    <string name="profile_change_photo_hint">Нажмите на фото, чтобы сменить аватар</string>
+    <string name="profile_field_name">ФИО</string>
+    <string name="profile_field_position">Должность</string>
+    <string name="profile_field_resume">Ссылка на резюме (pdf)</string>
+    <string name="profile_field_resume_placeholder">https://…/resume.pdf</string>
+    <string name="profile_field_lesson_time">Время любимой пары</string>
+    <string name="profile_field_lesson_time_placeholder">ЧЧ:ММ</string>
+    <string name="profile_field_lesson_time_hint">В это время придёт уведомление о начале пары</string>
+    <string name="profile_pick_time">Выбрать время</string>
+    <string name="profile_done">Готово</string>
+    <string name="profile_photo_source_title">Откуда взять фото?</string>
+    <string name="profile_photo_gallery">Галерея</string>
+    <string name="profile_photo_camera">Камера</string>
+    <string name="profile_photo_remove">Удалить фото</string>
+    <string name="profile_camera_unavailable">Камера недоступна</string>
+    <string name="profile_photo_load_failed">Не удалось загрузить фото</string>
+    <string name="profile_save_failed">Не удалось сохранить профиль</string>
+    <string name="profile_notifications_denied">Уведомления запрещены — напоминание не появится</string>
+    <string name="profile_time_dialog_title">Время пары</string>
+    <string name="profile_ok">ОК</string>
+    <string name="profile_cancel">Отмена</string>
+    <string name="profile_reminder_today">Напоминание о паре: сегодня в %1$s</string>
+    <string name="profile_reminder_tomorrow">Напоминание о паре: завтра в %1$s</string>
+
+    <!-- Ошибки полей -->
+    <string name="profile_error_name_empty">Введите ФИО</string>
+    <string name="profile_error_resume_url_invalid">Ссылка должна начинаться с http:// или https://</string>
+    <string name="profile_error_lesson_time_empty">Укажите время пары</string>
+    <string name="profile_error_lesson_time_invalid">Время должно быть в формате ЧЧ:ММ, например 09:30</string>
+
+    <!-- Уведомление о паре -->
+    <string name="lesson_channel_name">Напоминания о парах</string>
+    <string name="lesson_channel_description">Уведомление о начале любимой пары</string>
+    <string name="lesson_notification_title">Пара начинается!</string>
+    <string name="lesson_notification_text">%1$s, начинается ваша любимая пара по мобильной разработке</string>
+    <string name="lesson_notification_big_text">%1$s, начинается ваша любимая пара по мобильной разработке. Да пребудет с вами Сила!</string>
+    <string name="lesson_default_owner">Студент</string>
+</resources>

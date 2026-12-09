@@ -13,13 +13,17 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ru.urfu.starwars.R
 import ru.urfu.starwars.feature.profile.domain.model.Profile
+import ru.urfu.starwars.feature.profile.domain.model.ProfileFieldError
 import ru.urfu.starwars.feature.profile.domain.usecase.CreateCameraOutputUseCase
 import ru.urfu.starwars.feature.profile.domain.usecase.ImportAvatarUseCase
 import ru.urfu.starwars.feature.profile.domain.usecase.ObserveProfileUseCase
 import ru.urfu.starwars.feature.profile.domain.usecase.ProfileValidator
 import ru.urfu.starwars.feature.profile.domain.usecase.SaveProfileUseCase
 import ru.urfu.starwars.feature.profile.domain.usecase.ScheduleLessonReminderUseCase
+import ru.urfu.starwars.presentation.common.UiText
+import ru.urfu.starwars.presentation.common.uiText
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
@@ -32,9 +36,9 @@ data class EditProfileUiState(
     val avatarUri: String? = null,
     val lessonTime: String = "",
     val isImportingAvatar: Boolean = false,
-    val nameError: String? = null,
-    val resumeUrlError: String? = null,
-    val lessonTimeError: String? = null,
+    val nameError: UiText? = null,
+    val resumeUrlError: UiText? = null,
+    val lessonTimeError: UiText? = null,
     val isSaving: Boolean = false,
 ) {
     /** Сохранение недоступно, пока время пары не заполнено корректно. */
@@ -45,8 +49,8 @@ data class EditProfileUiState(
 }
 
 sealed interface EditProfileEvent {
-    data class Saved(val reminderMessage: String) : EditProfileEvent
-    data class ShowMessage(val text: String) : EditProfileEvent
+    data class Saved(val reminderMessage: UiText) : EditProfileEvent
+    data class ShowMessage(val text: UiText) : EditProfileEvent
 }
 
 @HiltViewModel
@@ -82,13 +86,13 @@ class EditProfileViewModel @Inject constructor(
     }
 
     fun onNameChange(value: String) = _state.update {
-        it.copy(fullName = value, nameError = ProfileValidator.validateName(value))
+        it.copy(fullName = value, nameError = ProfileValidator.validateName(value)?.toUiText())
     }
 
     fun onPositionChange(value: String) = _state.update { it.copy(position = value) }
 
     fun onResumeUrlChange(value: String) = _state.update {
-        it.copy(resumeUrl = value, resumeUrlError = ProfileValidator.validateResumeUrl(value))
+        it.copy(resumeUrl = value, resumeUrlError = ProfileValidator.validateResumeUrl(value)?.toUiText())
     }
 
     /**
@@ -102,7 +106,7 @@ class EditProfileViewModel @Inject constructor(
         }
         cleaned = cleaned.take(5)
         _state.update {
-            it.copy(lessonTime = cleaned, lessonTimeError = ProfileValidator.validateLessonTime(cleaned))
+            it.copy(lessonTime = cleaned, lessonTimeError = ProfileValidator.validateLessonTime(cleaned)?.toUiText())
         }
     }
 
@@ -135,7 +139,7 @@ class EditProfileViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 _state.update { it.copy(isImportingAvatar = false) }
-                _events.send(EditProfileEvent.ShowMessage("Не удалось загрузить фото"))
+                _events.send(EditProfileEvent.ShowMessage(uiText(R.string.profile_photo_load_failed)))
             }
         }
     }
@@ -150,7 +154,11 @@ class EditProfileViewModel @Inject constructor(
         val timeError = ProfileValidator.validateLessonTime(s.lessonTime)
         if (nameError != null || urlError != null || timeError != null) {
             _state.update {
-                it.copy(nameError = nameError, resumeUrlError = urlError, lessonTimeError = timeError)
+                it.copy(
+                    nameError = nameError?.toUiText(),
+                    resumeUrlError = urlError?.toUiText(),
+                    lessonTimeError = timeError?.toUiText(),
+                )
             }
             return
         }
@@ -169,13 +177,17 @@ class EditProfileViewModel @Inject constructor(
                 )
                 // Уведомление содержит имя владельца на момент установки напоминания
                 val schedule = scheduleLessonReminder(s.lessonTime, ownerName = s.fullName.trim())
-                val day = if (schedule.isTomorrow) "завтра" else "сегодня"
-                _events.send(EditProfileEvent.Saved("Напоминание о паре: $day в ${s.lessonTime.trim()}"))
+                val messageRes = if (schedule.isTomorrow) {
+                    R.string.profile_reminder_tomorrow
+                } else {
+                    R.string.profile_reminder_today
+                }
+                _events.send(EditProfileEvent.Saved(uiText(messageRes, s.lessonTime.trim())))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _state.update { it.copy(isSaving = false) }
-                _events.send(EditProfileEvent.ShowMessage("Не удалось сохранить профиль"))
+                _events.send(EditProfileEvent.ShowMessage(uiText(R.string.profile_save_failed)))
             }
         }
     }
@@ -184,3 +196,13 @@ class EditProfileViewModel @Inject constructor(
         const val KEY_CAMERA_URI = "camera_uri"
     }
 }
+
+/** Текст ошибки поля из strings.xml. */
+internal fun ProfileFieldError.toUiText(): UiText = uiText(
+    when (this) {
+        ProfileFieldError.NAME_EMPTY -> R.string.profile_error_name_empty
+        ProfileFieldError.RESUME_URL_INVALID -> R.string.profile_error_resume_url_invalid
+        ProfileFieldError.LESSON_TIME_EMPTY -> R.string.profile_error_lesson_time_empty
+        ProfileFieldError.LESSON_TIME_INVALID -> R.string.profile_error_lesson_time_invalid
+    },
+)

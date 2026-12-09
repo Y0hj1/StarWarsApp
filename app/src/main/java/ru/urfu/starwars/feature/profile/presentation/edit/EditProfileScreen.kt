@@ -61,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -69,9 +70,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import ru.urfu.starwars.R
 import ru.urfu.starwars.feature.profile.domain.usecase.ProfileValidator
 import ru.urfu.starwars.feature.profile.presentation.common.ProfileAvatar
 import ru.urfu.starwars.presentation.common.FullScreenLoading
+import ru.urfu.starwars.presentation.common.asString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,7 +97,7 @@ fun EditProfileScreen(
         if (!granted) {
             Toast.makeText(
                 context,
-                "Уведомления запрещены — напоминание не появится",
+                context.getString(R.string.profile_notifications_denied),
                 Toast.LENGTH_LONG,
             ).show()
         }
@@ -125,10 +128,10 @@ fun EditProfileScreen(
         viewModel.events.collect { event ->
             when (event) {
                 is EditProfileEvent.Saved -> {
-                    Toast.makeText(context, event.reminderMessage, Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, event.reminderMessage.asString(context), Toast.LENGTH_LONG).show()
                     onSaved()
                 }
-                is EditProfileEvent.ShowMessage -> snackbarHostState.showSnackbar(event.text)
+                is EditProfileEvent.ShowMessage -> snackbarHostState.showSnackbar(event.text.asString(context))
             }
         }
     }
@@ -136,10 +139,10 @@ fun EditProfileScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Редактирование") },
+                title = { Text(stringResource(R.string.profile_edit_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.profile_back))
                     }
                 },
             )
@@ -164,7 +167,7 @@ fun EditProfileScreen(
             Box(contentAlignment = Alignment.BottomEnd) {
                 ProfileAvatar(
                     uri = state.avatarUri,
-                    contentDescription = "Фото профиля",
+                    contentDescription = stringResource(R.string.profile_photo),
                     size = 128.dp,
                     modifier = Modifier.clickable { showSourcePicker = true },
                 )
@@ -187,16 +190,16 @@ fun EditProfileScreen(
                 }
             }
             Text(
-                "Нажмите на фото, чтобы сменить аватар",
+                stringResource(R.string.profile_change_photo_hint),
                 style = MaterialTheme.typography.bodySmall,
             )
 
             OutlinedTextField(
                 value = state.fullName,
                 onValueChange = viewModel::onNameChange,
-                label = { Text("ФИО") },
+                label = { Text(stringResource(R.string.profile_field_name)) },
                 isError = state.nameError != null,
-                supportingText = { state.nameError?.let { Text(it) } },
+                supportingText = { state.nameError?.let { Text(it.asString()) } },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Words,
@@ -208,7 +211,7 @@ fun EditProfileScreen(
             OutlinedTextField(
                 value = state.position,
                 onValueChange = viewModel::onPositionChange,
-                label = { Text("Должность") },
+                label = { Text(stringResource(R.string.profile_field_position)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
@@ -217,10 +220,10 @@ fun EditProfileScreen(
             OutlinedTextField(
                 value = state.resumeUrl,
                 onValueChange = viewModel::onResumeUrlChange,
-                label = { Text("Ссылка на резюме (pdf)") },
-                placeholder = { Text("https://…/resume.pdf") },
+                label = { Text(stringResource(R.string.profile_field_resume)) },
+                placeholder = { Text(stringResource(R.string.profile_field_resume_placeholder)) },
                 isError = state.resumeUrlError != null,
-                supportingText = { state.resumeUrlError?.let { Text(it) } },
+                supportingText = { state.resumeUrlError?.let { Text(it.asString()) } },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Uri,
@@ -233,15 +236,15 @@ fun EditProfileScreen(
             OutlinedTextField(
                 value = state.lessonTime,
                 onValueChange = viewModel::onLessonTimeChange,
-                label = { Text("Время любимой пары") },
-                placeholder = { Text("ЧЧ:ММ") },
+                label = { Text(stringResource(R.string.profile_field_lesson_time)) },
+                placeholder = { Text(stringResource(R.string.profile_field_lesson_time_placeholder)) },
                 isError = state.lessonTimeError != null,
                 supportingText = {
-                    Text(state.lessonTimeError ?: "В это время придёт уведомление о начале пары")
+                    Text(state.lessonTimeError?.asString() ?: stringResource(R.string.profile_field_lesson_time_hint))
                 },
                 trailingIcon = {
                     IconButton(onClick = { showTimePicker = true }) {
-                        Icon(Icons.Filled.Schedule, contentDescription = "Выбрать время")
+                        Icon(Icons.Filled.Schedule, contentDescription = stringResource(R.string.profile_pick_time))
                     }
                 },
                 singleLine = true,
@@ -257,7 +260,7 @@ fun EditProfileScreen(
                 enabled = state.canSave,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Готово")
+                Text(stringResource(R.string.profile_done))
             }
         }
     }
@@ -289,12 +292,12 @@ fun EditProfileScreen(
         ) {
             Column(Modifier.navigationBarsPadding()) {
                 Text(
-                    "Откуда взять фото?",
+                    stringResource(R.string.profile_photo_source_title),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
                 ListItem(
-                    headlineContent = { Text("Галерея") },
+                    headlineContent = { Text(stringResource(R.string.profile_photo_gallery)) },
                     leadingContent = { Icon(Icons.Filled.PhotoLibrary, contentDescription = null) },
                     modifier = Modifier.clickable {
                         closeSheet {
@@ -305,7 +308,7 @@ fun EditProfileScreen(
                     },
                 )
                 ListItem(
-                    headlineContent = { Text("Камера") },
+                    headlineContent = { Text(stringResource(R.string.profile_photo_camera)) },
                     leadingContent = { Icon(Icons.Filled.CameraAlt, contentDescription = null) },
                     modifier = Modifier.clickable {
                         closeSheet {
@@ -313,14 +316,14 @@ fun EditProfileScreen(
                                 cameraLauncher.launch(Uri.parse(viewModel.prepareCameraUri()))
                             } catch (e: ActivityNotFoundException) {
                                 viewModel.onCameraResult(false)
-                                scope.launch { snackbarHostState.showSnackbar("Камера недоступна") }
+                                scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.profile_camera_unavailable)) }
                             }
                         }
                     },
                 )
                 if (state.avatarUri != null) {
                     ListItem(
-                        headlineContent = { Text("Удалить фото") },
+                        headlineContent = { Text(stringResource(R.string.profile_photo_remove)) },
                         leadingContent = { Icon(Icons.Filled.Delete, contentDescription = null) },
                         modifier = Modifier.clickable { closeSheet { viewModel.onRemoveAvatar() } },
                     )
@@ -345,13 +348,13 @@ private fun LessonTimePickerDialog(
     )
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Время пары") },
+        title = { Text(stringResource(R.string.profile_time_dialog_title)) },
         text = { TimePicker(state = timeState) },
         confirmButton = {
-            TextButton(onClick = { onConfirm(timeState.hour, timeState.minute) }) { Text("ОК") }
+            TextButton(onClick = { onConfirm(timeState.hour, timeState.minute) }) { Text(stringResource(R.string.profile_ok)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Отмена") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.profile_cancel)) }
         },
     )
 }
