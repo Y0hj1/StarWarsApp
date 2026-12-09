@@ -7,7 +7,7 @@ import kotlinx.coroutines.withContext
 import ru.urfu.starwars.data.local.FavoritesDao
 import ru.urfu.starwars.data.local.toDomain
 import ru.urfu.starwars.data.local.toFavoriteEntity
-import ru.urfu.starwars.di.IoDispatcher
+import ru.urfu.starwars.core.common.di.IoDispatcher
 import ru.urfu.starwars.domain.model.Person
 import ru.urfu.starwars.domain.repository.FavoritesRepository
 import javax.inject.Inject

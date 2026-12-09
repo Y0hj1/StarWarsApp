@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.urfu.starwars.domain.model.GenderFilter
-import ru.urfu.starwars.presentation.common.FullScreenLoading
+import ru.urfu.starwars.core.ui.components.FullScreenLoading
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable

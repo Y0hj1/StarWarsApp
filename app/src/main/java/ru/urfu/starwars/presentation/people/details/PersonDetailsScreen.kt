@@ -37,8 +37,8 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
-import ru.urfu.starwars.presentation.common.FullScreenError
-import ru.urfu.starwars.presentation.common.FullScreenLoading
+import ru.urfu.starwars.core.ui.components.FullScreenError
+import ru.urfu.starwars.core.ui.components.FullScreenLoading
 import ru.urfu.starwars.presentation.common.InitialsAvatar
 import ru.urfu.starwars.presentation.people.InfoRowUi
 import ru.urfu.starwars.presentation.people.PersonDetailsUi

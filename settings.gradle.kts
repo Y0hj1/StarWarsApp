@@ -21,3 +21,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "StarWarsApp"
 include(":app")
+include(":core:common")
+include(":core:ui")
+include(":feature:profile")

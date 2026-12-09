@@ -49,6 +49,11 @@ ksp {
 }
 
 dependencies {
+    // Модули: app зависит от них, обратных зависимостей нет
+    implementation(project(":core:common"))
+    implementation(project(":core:ui"))
+    implementation(project(":feature:profile"))
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -83,9 +88,6 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.datastore.preferences)
-
-    // Картинки
-    implementation(libs.coil.compose)
 
     testImplementation(libs.junit)
 }

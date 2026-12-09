@@ -41,9 +41,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
-import ru.urfu.starwars.presentation.common.FullScreenError
-import ru.urfu.starwars.presentation.common.FullScreenLoading
-import ru.urfu.starwars.presentation.common.FullScreenMessage
+import ru.urfu.starwars.core.ui.components.FullScreenError
+import ru.urfu.starwars.core.ui.components.FullScreenLoading
+import ru.urfu.starwars.core.ui.components.FullScreenMessage
 import ru.urfu.starwars.presentation.common.InitialsAvatar
 import ru.urfu.starwars.presentation.people.PersonListItemUi
 
